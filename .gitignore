@@ -1,0 +1,28 @@
+# Credentials and local settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.aws/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+# Raw data, databases, models and caches
+data/
+artifacts/
+.cache/
+*.parquet
+*.duckdb
+*.duckdb.*
+*.db
+*.sqlite*
+*.joblib
+*.pkl
+*.bin
+*.onnx
+node_modules/
