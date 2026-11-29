@@ -12,8 +12,8 @@
 
 | Кто | Что сделать первым | Задача |
 |---|---|---|
-| `emergreq` | Проверить схему, пропуски и совпадения времени. Передать объёмы пригодных первых прослушиваний и охват пользователей по источникам | [№5 — пригодность данных](https://github.com/Dianka678/yambda-datathon/issues/5), [№1 — PostgreSQL](https://github.com/Dianka678/yambda-datathon/issues/1) |
-| `pakettu` | На раннем окне сравнить Listen+ по источникам и длине трека. Предложить 2–3 гипотезы с метриками и знаменателями | [№6 — срезы и гипотезы](https://github.com/Dianka678/yambda-datathon/issues/6), [№3 — продукт](https://github.com/Dianka678/yambda-datathon/issues/3) |
+| `emergreq` | Проверить схему, пропуски и совпадения времени. Передать объёмы пригодных первых прослушиваний и охват пользователей по источникам | [MD для ИИ](roles/d0-parquet-audit.md) · [№5 — пригодность данных](https://github.com/Dianka678/yambda-datathon/issues/5) · [№1 — PostgreSQL](https://github.com/Dianka678/yambda-datathon/issues/1) |
+| `pakettu` | На раннем окне сравнить Listen+ по источникам и длине трека. Предложить 2–3 гипотезы с метриками и знаменателями | [MD для ИИ](roles/r0-parquet-hypotheses.md) · [№6 — срезы и гипотезы](https://github.com/Dianka678/yambda-datathon/issues/6) · [№3 — продукт](https://github.com/Dianka678/yambda-datathon/issues/3) |
 | `Dianka678` | Сопоставить результаты, зафиксировать вопрос и метод, проверить гипотезу на позднем окне. Вести исследование и ML | [№2 — исследование и ML](https://github.com/Dianka678/yambda-datathon/issues/2) |
 
 1. Клонировать `https://github.com/Dianka678/yambda-datathon.git`. Пока [PR №4](https://github.com/Dianka678/yambda-datathon/pull/4) открыт, актуальный комплект находится в ветке `codex/architecture-postgres-handoff`. Для записи в ветки требуется доступ участника.
