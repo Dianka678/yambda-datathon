@@ -1,18 +1,6 @@
 # Статус настройки · 29 ноября 2026
 
-- Создан [приватный репозиторий Dianka678/yambda-datathon](https://github.com/Dianka678/yambda-datathon), ветка `main`.
-- Локальный Git подключён к `origin`; подготовленные файлы опубликованы через `git push -u origin main`.
-- Подключённый GitHub: `Dianka678` (Diana Ryskova).
-- Коннектор GitHub возвращает 404 для нового private-репозитория; создание подтверждено интерфейсом GitHub и успешным push. Доступ коннектора к новому репозиторию отдельно не настроен.
-- Коннектор не предоставляет создание репозитория и приглашение collaborators. GitHub CLI (`gh`) отсутствует.
-- Встроенный браузер теперь авторизован под Dianka678; настройка выполнена через него.
-- Профиль `emergreq` найден; приглашение отправлено. В Manage access: **Awaiting emergreq’s response / Pending Invite**. До принятия приглашения действующего доступа нет.
-- Инициатор уточнила логин второго участника: **pakettu**. В GitHub найден профиль с именем **JuliPaketti**; приглашение отправлено. В Manage access: **Awaiting pakettu’s response / Pending Invite**. Прежнее обозначение во вложении было некорректным логином; архив исходного документа сохранён без изменений.
-- Итог проверки страницы доступа: **0 collaborators, 2 invitations**. Ни одно приглашение пока не принято.
-- Персональный репозиторий предлагает добавление collaborator без отдельного выбора роли; административный доступ не выдавался. После принятия проверить возможность работы через ветки и PR.
-
-## Следующий шаг
-
-Участникам emergreq и pakettu принять приглашения. После принятия проверить доступ к веткам/PR и назначить assignee их задач. Повторных приглашений не отправлять.
-
-Созданы задачи: [#1 данные / emergreq](https://github.com/Dianka678/yambda-datathon/issues/1), [#2 исследование и ML / Dianka678](https://github.com/Dianka678/yambda-datathon/issues/2), [#3 продукт / pakettu](https://github.com/Dianka678/yambda-datathon/issues/3). #2 назначена Dianka678; в #1 и #3 ответственные пока указаны в описаниях, без assignee до принятия доступа. Сроки, этапы, входы и критерии приёмки включены в задачи.
+- [Dianka678/yambda-datathon](https://github.com/Dianka678/yambda-datathon) публичный. Ветка по умолчанию — `main`. Архитектура и инструкции команды открыты в [PR №4](https://github.com/Dianka678/yambda-datathon/pull/4).
+- `emergreq` принял приглашение и доступен для назначения. `pakettu` может читать публичный репозиторий, приглашение на участие ожидает принятия.
+- [№1 — данные и БД](https://github.com/Dianka678/yambda-datathon/issues/1), [№2 — исследование и ML](https://github.com/Dianka678/yambda-datathon/issues/2), [№3 — дашборд и продукт](https://github.com/Dianka678/yambda-datathon/issues/3).
+- В №2 добавлены [№5 — пригодность данных](https://github.com/Dianka678/yambda-datathon/issues/5) с назначением `emergreq` и [№6 — срезы и гипотезы](https://github.com/Dianka678/yambda-datathon/issues/6) с упоминанием `pakettu`. Обе подзадачи работают прямо с Parquet. [Инструкция запуска](start-here.md)
