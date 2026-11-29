@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DAYS = ["29.11", "30.11", "01.12", "02.12", "03.12", "04.12"]
 # Group, task, first day index, exclusive last day index, critical path
 TASKS = [
-    ("Dianka678 · исследование и ML", "S0 Репозиторий и приглашения · БЛОКЕР", 0, 1, False),
+    ("Dianka678 · исследование и ML", "S0 Репозиторий и оба приглашения готовы", 0, 1, False),
     ("Dianka678 · исследование и ML", "R1 Вопрос, метрики и контракт", 1, 2, True),
     ("Dianka678 · исследование и ML", "R2 Эффект, охват и устойчивость", 2, 4, True),
     ("Dianka678 · исследование и ML", "M1 Постановка ML, признаки, baseline", 3, 4, False),
@@ -15,9 +15,9 @@ TASKS = [
     ("emergreq · данные и БД*", "D1 Источник, импорт, EDA, схема", 0, 2, True),
     ("emergreq · данные и БД*", "D2 Аудит качества и витрина", 2, 3, True),
     ("emergreq · данные и БД*", "D3 Сборка с нуля и сверка", 3, 5, False),
-    ("JuliPakettipakettu · продукт и показ*", "V1 Макет страницы и аудитория", 0, 2, False),
-    ("JuliPakettipakettu · продукт и показ*", "V2 Дашборд на агрегатах R2", 2, 4, True),
-    ("JuliPakettipakettu · продукт и показ*", "V3 Бизнес, слайды и README", 4, 5, True),
+    ("pakettu · продукт и показ*", "V1 Макет страницы и аудитория", 0, 2, False),
+    ("pakettu · продукт и показ*", "V2 Дашборд на агрегатах R2", 2, 4, True),
+    ("pakettu · продукт и показ*", "V3 Бизнес, слайды и README", 4, 5, True),
     ("Вся команда", "C1 Сверка, доступ, репетиция", 4, 5, True),
     ("Вся команда", "C2 ЧЕКПОИНТ · время уточняется", 5, 6, True),
 ]
@@ -64,7 +64,7 @@ a{color:#315bca}footer{margin-top:24px;font-size:14px;color:#506079;line-height:
 html += ''.join(f'<th scope="col">{day}</th>' for day in DAYS)
 html += '</tr></thead><tbody>' + ''.join(table) + '''</tbody></table></div>
 <p class="sub">Тёмный контур — задачи критического пути. * Роли сокомандников предварительные.
-S0 заблокирован доступом к GitHub; локальную подготовку можно продолжать.</p>
+Репозиторий создан; emergreq и pakettu приглашены. Оба приглашения ожидают принятия.</p>
 <div class="path">Передачи: D1 → R1 → D2 → R2 → V2 → V3 → C1 → C2</div>
 <div class="cards">
 <section class="card"><h2>30 ноября · определить вопрос</h2>
@@ -111,7 +111,7 @@ for group in groups:
         y += row_h
     y += 15
 svg += [f'<text x="32" y="{y+15}" font-size="18" font-weight="700">Передачи: D1 → R1 → D2 → R2 → V2 → V3 → C1 → C2</text>',
-        f'<text x="32" y="{y+45}" font-size="16">* Роли предварительные. Контур — критический путь. S0 заблокирован доступом к GitHub.</text>',
+        f'<text x="32" y="{y+45}" font-size="16">* Роли предварительные. Контур — критический путь. Оба приглашения отправлены, ожидают принятия.</text>',
         f'<text x="32" y="{y+73}" font-size="16">3 декабря: материалы → сверка → репетиция. M1 не задерживает R2; полный ML — после чекпоинта.</text>',
         '</g></svg>']
 (ROOT / "docs/gantt.svg").write_text(''.join(svg), encoding="utf-8")

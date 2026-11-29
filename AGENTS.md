@@ -19,7 +19,7 @@
 |---|---|---|
 | Инициатор / Dianka678 | `roles/01-research-ml.md` | Главный вопрос, метрики, анализ, полная реализация ML |
 | emergreq (предварительно) | `roles/02-data-database.md` | Загрузка, БД, EDA, качество и витрина |
-| JuliPakettipakettu (предварительно) | `roles/03-dashboard-product.md` | Дашборд, продукт, презентация, общий README |
+| pakettu (предварительно) | `roles/03-dashboard-product.md` | Дашборд, продукт, презентация, общий README |
 
 ## Обязательные правила анализа
 
