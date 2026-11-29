@@ -8,7 +8,7 @@
 
 ## Запуск и общая выборка
 
-Согласуй с emergreq и Dianka678 один SHA ревизии Yambda и cutoff до просмотра результатов позднего окна. Используй исходные временные бины. Возьми все доступные строки uid, для которого `int(sha256(str(uid).encode('ascii')).hexdigest(), 16) % 100 == 0`. Импортируй `sha256` из `hashlib`. Если объёма мало, используй согласованное расширение `% 100 < 5` и отметь его. Файл читается пакетами через PyArrow либо Polars. [Карточка Yambda](https://huggingface.co/datasets/yandex/yambda)
+Согласуй с emergreq и Dianka678 один SHA ревизии Yambda и cutoff до просмотра результатов позднего окна. Используй исходные временные бины. Возьми все доступные строки uid, для которого `int(sha256(str(uid).encode('ascii')).hexdigest(), 16) % 100 == 0`. Импортируй `sha256` из `hashlib`. Если объёма мало, используй согласованное расширение `% 100 < 5` и отметь его. По умолчанию читай файл через PyArrow. Для разведки допустимы Polars или DuckDB. Для отчёта и рабочего дашборда используют опубликованные агрегаты PostgreSQL. [Карточка Yambda](https://huggingface.co/datasets/yandex/yambda)
 
 ```powershell
 python -m pip install huggingface_hub pyarrow

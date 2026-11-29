@@ -12,9 +12,11 @@ TASKS = [
     ("Dianka678 · исследование и ML", "R2 Эффект, охват и устойчивость", 2, 4, True),
     ("Dianka678 · исследование и ML", "M1 Постановка ML, признаки, baseline", 3, 4, False),
     ("Dianka678 · исследование и ML", "Отчёт и фактический статус ML", 4, 5, False),
-    ("emergreq · данные и БД*", "D1 Источник, импорт, EDA, схема", 0, 2, True),
+    ("emergreq · данные и БД*", "D0 Аудит Parquet", 0, 2, True),
+    ("emergreq · данные и БД*", "D1 Импорт и схема PostgreSQL", 0, 2, True),
     ("emergreq · данные и БД*", "D2 Аудит качества и витрина", 2, 3, True),
     ("emergreq · данные и БД*", "D3 Сборка с нуля и сверка", 3, 5, False),
+    ("pakettu · продукт и показ*", "R0 Срезы Parquet и кандидаты гипотез", 0, 2, True),
     ("pakettu · продукт и показ*", "V1 Макет страницы и аудитория", 0, 2, False),
     ("pakettu · продукт и показ*", "V2 Дашборд на агрегатах R2", 2, 4, True),
     ("pakettu · продукт и показ*", "V3 Бизнес, слайды и README", 4, 5, True),
@@ -64,11 +66,11 @@ a{color:#315bca}footer{margin-top:24px;font-size:14px;color:#506079;line-height:
 html += ''.join(f'<th scope="col">{day}</th>' for day in DAYS)
 html += '</tr></thead><tbody>' + ''.join(table) + '''</tbody></table></div>
 <p class="sub">Тёмный контур — задачи критического пути. * Роли сокомандников предварительные.
-Репозиторий создан; emergreq и pakettu приглашены. Оба приглашения ожидают принятия.</p>
-<div class="path">Передачи: D1 → R1 → D2 → R2 → V2 → V3 → C1 → C2</div>
+Репозиторий публичный. Статусы доступа проверяйте в задачах.</p>
+<div class="path">D0 и R0 → R1. Затем D1 и R1 → D2 → R2 → V2 → V3 → C1 → C2</div>
 <div class="cards">
 <section class="card"><h2>30 ноября · определить вопрос</h2>
-emergreq передаёт первое EDA. Dianka678 фиксирует вопрос, выборку и метрики.
+emergreq передаёт аудит Parquet, pakettu — срезы и кандидатов. Dianka678 фиксирует вопрос, выборку и метрики.
 Команда утверждает поля витрины и экспорта.</section>
 <section class="card"><h2>1–2 декабря · связать результат</h2>
 D2 передаёт витрину → R2 считает первый эффект → V2 подключает агрегаты.
@@ -89,7 +91,8 @@ Dianka678 завершает ML после чекпоинта. Сдача по �
 
 # Static vector preview without external assets or fonts.
 width, left, col, row_h = 1440, 700, 112, 38
-svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="1000" viewBox="0 0 {width} 1000">',
+height = 150 + 57 * len(groups) + row_h * len(TASKS) + 105
+svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
        '<rect width="100%" height="100%" fill="#f2f5fa"/>',
        '<g font-family="Segoe UI,Arial,sans-serif" fill="#17243a">',
        '<text x="32" y="48" font-size="28" font-weight="700">Yambda · план до чекпоинта 4 декабря</text>',
@@ -110,8 +113,8 @@ for group in groups:
         svg.append(f'<rect x="{left+start*col}" y="{y-20}" width="{(end-start)*col-6}" height="27" rx="4" fill="{color}"{stroke}/>')
         y += row_h
     y += 15
-svg += [f'<text x="32" y="{y+15}" font-size="18" font-weight="700">Передачи: D1 → R1 → D2 → R2 → V2 → V3 → C1 → C2</text>',
-        f'<text x="32" y="{y+45}" font-size="16">* Роли предварительные. Контур — критический путь. Оба приглашения отправлены, ожидают принятия.</text>',
+svg += [f'<text x="32" y="{y+15}" font-size="18" font-weight="700">D0 и R0 → R1. Затем D1 и R1 → D2 → R2 → V2 → V3 → C1 → C2</text>',
+        f'<text x="32" y="{y+45}" font-size="16">* Роли предварительные. Контур — критический путь. Репозиторий публичный.</text>',
         f'<text x="32" y="{y+73}" font-size="16">3 декабря: материалы → сверка → репетиция. M1 не задерживает R2; полный ML — после чекпоинта.</text>',
         '</g></svg>']
 (ROOT / "docs/gantt.svg").write_text(''.join(svg), encoding="utf-8")
