@@ -2,7 +2,7 @@
 
 Исследование качества музыкальных рекомендаций на Yambda. Второй чекпоинт **4 декабря 2026 года**, внутренняя репетиция **3 декабря**. По презентации открытия сдача **6 декабря в 12:00**, защита **8 декабря**. Слот выступления уточняют организаторы. [Расписание и источники](docs/sources.md)
 
-**Текущий этап.** Репозиторий публичный. Подготовлены архитектура PostgreSQL, инструкции по ролям, диаграмма Ганта, обзор Yandex for Analytics и задачи на первый анализ. Опубликованных результатов анализа, работающей БД, дашборда и обученной модели пока нет. Гипотезу выбираем после первой сводки. [Статус настройки](docs/setup-status.md)
+**Текущий этап.** D0 завершён и независимо проверен. В `main` доступны аудит Parquet и агрегаты раннего окна. Команда подготовила архитектуру PostgreSQL, инструкции по ролям, диаграмму Ганта, обзор Yandex for Analytics и [кандидаты гипотез R0](reports/hypothesis-candidates.md). Проверочный дизайн, импорт PostgreSQL, дашборд и обучение модели остаются следующими этапами. [Статус настройки](docs/setup-status.md)
 
 ## Начать работу
 
@@ -12,7 +12,7 @@
 
 | Кто | Что сделать первым | Задача |
 |---|---|---|
-| `emergreq` | Проверить схему, пропуски и совпадения времени. Передать объёмы пригодных первых прослушиваний и охват пользователей по источникам | [MD для ИИ](roles/d0-parquet-audit.md) · [№5 — пригодность данных](https://github.com/Dianka678/yambda-datathon/issues/5) · [№1 — PostgreSQL](https://github.com/Dianka678/yambda-datathon/issues/1) |
+| `emergreq` | D0 завершён. Передать команде проверенную сводку и перенести согласованные правила в PostgreSQL | [MD для ИИ](roles/d0-parquet-audit.md) · [№5 — пригодность данных](https://github.com/Dianka678/yambda-datathon/issues/5) · [№1 — PostgreSQL](https://github.com/Dianka678/yambda-datathon/issues/1) |
 | `pakettu` | На раннем окне сравнить Listen+ по источникам и длине трека. Предложить 2–3 гипотезы с метриками и знаменателями | [MD для ИИ](roles/r0-parquet-hypotheses.md) · [№6 — срезы и гипотезы](https://github.com/Dianka678/yambda-datathon/issues/6) · [№3 — продукт](https://github.com/Dianka678/yambda-datathon/issues/3) |
 | `Dianka678` | Сопоставить результаты, зафиксировать вопрос и метод, проверить гипотезу на позднем окне. Вести исследование и ML | [№2 — исследование и ML](https://github.com/Dianka678/yambda-datathon/issues/2) |
 
@@ -20,6 +20,32 @@
 2. Открыть локальную папку клонированного репозитория в Codex. Прочитать [общие инструкции](AGENTS.md) и [руководство команды](docs/codex-guide.md).
 3. Выбрать задание: [инициатор / исследование и ML](roles/01-research-ml.md), [emergreq / данные и БД](roles/02-data-database.md), [pakettu / дашборд и продукт](roles/03-dashboard-product.md). Роли сокомандников предварительные.
 4. Создать ветку, например `git switch -c codex/data-load-yambda`, выполнить свой первый этап и открыть PR.
+
+## D0 · качество данных Yambda
+
+В раннем окне `[0, 22 100 000)` по исходным временным бинам проверена хеш-когорта около 1% пользователей. Из **134 001** пары-кандидата исключено **659** (0,49%). Среди **133 342** пригодных первых наблюдаемых прослушиваний **82 905** имеют `played_ratio_pct > 50` (Listen+). Пригодные пары есть у **99** пользователей, из них у **84** представлены оба источника.
+
+| Источник | Пригодные пары | Listen+ | Доля |
+|---|---:|---:|---:|
+| Рекомендации | 82 242 | 56 069 | 68,18% |
+| Organic | 51 100 | 26 836 | 52,52% |
+
+Независимый пересчёт в SQLite и проверка синтетических сценариев дали **2 873 PASS, 0 FAIL**. [Отчёт D0](reports/d0-data-quality.md) · [Манифест](reports/d0/manifest.json) · [Агрегаты](reports/d0/summary.csv) · [Отчёт валидатора](reports/d0/validation/README.md) · [Протокол expected/actual](reports/d0/validation/checks.csv)
+
+Для воспроизведения скачайте [закреплённый Parquet](reports/d0-data-quality.md#воспроизведение) в `data/flat/50m/multi_event.parquet`. Из корня проекта в POSIX-совместимой оболочке выполните:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-d0.txt
+python scripts/d0_parquet_audit.py \
+  --input data/flat/50m/multi_event.parquet \
+  --revision eb2b2586d41846153dfb8d0fd7f63e9509fb5b21 \
+  --cutoff 22100000 --cohort 1 --batch-size 65536 --max-rss-mib 1024 \
+  --output data/d0-replay-1pct
+```
+
+Для повтора выберите другой `--output`, если каталог уже существует. [Команды проверки на синтетике и Parquet](reports/d0/validation/README.md#команды)
 
 ## Карта материалов
 

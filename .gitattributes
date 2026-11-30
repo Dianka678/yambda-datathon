@@ -1,0 +1,2 @@
+# Preserve the validator's original CSV bytes for replay comparison.
+reports/d0/validation/checks.csv -text whitespace=cr-at-eol
