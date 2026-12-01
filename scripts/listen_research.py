@@ -23,10 +23,10 @@ COLORS = ("#355bc0", "#bd5f30")
 LABELS = ("Рекомендации", "Самостоятельный выбор")
 
 
-def selected_rows(path, early_only):
+def selected_rows(path, early_only, buckets=(0,)):
     for batch in pq.ParquetFile(path).iter_batches(columns=COLUMNS, batch_size=65_536):
         uid = batch.column("uid")
-        chosen = [u for u in pc.unique(uid).to_pylist() if valid_id(u) and uid_bucket(u) == 0]
+        chosen = [u for u in pc.unique(uid).to_pylist() if valid_id(u) and uid_bucket(u) in buckets]
         if not chosen:
             continue
         mask = pc.is_in(uid, value_set=pa.array(chosen, type=uid.type))

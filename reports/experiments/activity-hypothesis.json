@@ -1,0 +1,64 @@
+{
+  "revision": "eb2b2586d41846153dfb8d0fd7f63e9509fb5b21",
+  "file_sha256": "b92f6c97277a554c8a7d6cfea900eca51639fd53a3e6c4fa58b82e35fd35804d",
+  "cutoff": 22100000,
+  "holdout_uid_hash_buckets": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "lookback_bins": 518400,
+  "high_activity_from": 30,
+  "bootstrap_seed": 20261202,
+  "bootstrap_repeats": 10000,
+  "cohort_users": 422,
+  "eligible_users": 383,
+  "candidates": 109755,
+  "excluded_candidates": 361,
+  "cells": {
+    "low_rec": {
+      "n": 3176,
+      "l": 2167,
+      "users": 202,
+      "share": 0.6823047858942065
+    },
+    "low_org": {
+      "n": 3059,
+      "l": 1686,
+      "users": 207,
+      "share": 0.5511605099705786
+    },
+    "high_rec": {
+      "n": 69269,
+      "l": 45733,
+      "users": 313,
+      "share": 0.6602231878618141
+    },
+    "high_org": {
+      "n": 33890,
+      "l": 17776,
+      "users": 314,
+      "share": 0.5245205075243434
+    }
+  },
+  "low_gap_pp": 13.114427592362787,
+  "high_gap_pp": 13.570268033747068,
+  "contrast_pp": 0.4558404413842809,
+  "valid_repeats": 10000,
+  "skipped_repeats": 0,
+  "ci95_pp": [
+    -7.5408491374964255,
+    8.680322567070053
+  ],
+  "matched_equal_weight": {
+    "users": 113,
+    "contrast_pp": 10.047926212249106,
+    "valid_repeats": 10000,
+    "skipped_repeats": 0,
+    "ci95_pp": [
+      2.480908328812726,
+      17.509909122567862
+    ]
+  }
+}
