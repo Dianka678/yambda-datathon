@@ -2,7 +2,7 @@
 
 Исследование качества музыкальных рекомендаций на Yambda. Второй чекпоинт **4 декабря 2026 года**, внутренняя репетиция **3 декабря**. По презентации открытия сдача **6 декабря в 12:00**, защита **8 декабря**. Слот выступления уточняют организаторы. [Расписание и источники](docs/sources.md)
 
-**Текущий этап.** D0 завершён и независимо проверен. В `main` доступны аудит Parquet и агрегаты раннего окна. Команда подготовила архитектуру PostgreSQL, инструкции по ролям, диаграмму Ганта, обзор Yandex for Analytics и [кандидаты гипотез R0](reports/hypothesis-candidates.md). Проверочный дизайн, импорт PostgreSQL, дашборд и обучение модели остаются следующими этапами. [Статус настройки](docs/setup-status.md)
+**Текущий этап.** D0 завершён и независимо проверен. Готовы отдельный EDA с графиками, зафиксированный протокол R1 и первая поздняя проверка R2 на Parquet. Следующий этап — перенести расчёт в PostgreSQL и сверить агрегаты для дашборда. Обучение модели впереди. [EDA](reports/eda.md) · [Протокол R1](reports/r1-protocol.md) · [Результаты R2](reports/hypothesis.md) · [Статус настройки](docs/setup-status.md)
 
 ## Начать работу
 
@@ -14,7 +14,7 @@
 |---|---|---|
 | `emergreq` | D0 завершён. Передать команде проверенную сводку и перенести согласованные правила в PostgreSQL | [MD для ИИ](roles/d0-parquet-audit.md) · [№5 — пригодность данных](https://github.com/Dianka678/yambda-datathon/issues/5) · [№1 — PostgreSQL](https://github.com/Dianka678/yambda-datathon/issues/1) |
 | `pakettu` | На раннем окне сравнить Listen+ по источникам и длине трека. Предложить 2–3 гипотезы с метриками и знаменателями | [MD для ИИ](roles/r0-parquet-hypotheses.md) · [№6 — срезы и гипотезы](https://github.com/Dianka678/yambda-datathon/issues/6) · [№3 — продукт](https://github.com/Dianka678/yambda-datathon/issues/3) |
-| `Dianka678` | Сопоставить результаты, зафиксировать вопрос и метод, проверить гипотезу на позднем окне. Вести исследование и ML | [№2 — исследование и ML](https://github.com/Dianka678/yambda-datathon/issues/2) |
+| `Dianka678` | R1 и R2 на Parquet завершены. Сверить результат после переноса в PostgreSQL, затем вести ML | [№2 — исследование и ML](https://github.com/Dianka678/yambda-datathon/issues/2) |
 
 1. Клонировать `https://github.com/Dianka678/yambda-datathon.git` и начать с актуальной `main`. Для записи в ветки требуется доступ участника.
 2. Открыть локальную папку клонированного репозитория в Codex. Прочитать [общие инструкции](AGENTS.md) и [руководство команды](docs/codex-guide.md).
@@ -59,7 +59,7 @@ python scripts/d0_parquet_audit.py \
 | Метрики и договорённости о данных | [Метрики](docs/metrics.md), [контракты](docs/contracts.md) |
 | БД и получение данных | [БД](docs/database.md), [разбор архива](docs/database-kit-review.md) |
 | Дашборд и ML поверх БД | [Архитектура PostgreSQL](docs/architecture.md), [безопасность](docs/security.md) |
-| Качество и гипотеза | [Качество](reports/data-quality.md), [гипотеза](reports/hypothesis.md) |
+| Качество и гипотеза | [Качество](reports/data-quality.md), [графики и очистка](reports/eda.md), [гипотеза и результаты](reports/hypothesis.md) |
 | ML | [Постановка](docs/ml.md), [каталог реализации](ml/README.md) |
 | Дашборд | [Задание и будущий запуск](dashboard/README.md) |
 | Презентация | [Сценарий](presentation/README.md) |
