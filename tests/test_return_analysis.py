@@ -2,7 +2,7 @@ import json
 import sys
 import tempfile
 import unittest
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 from unittest.mock import patch
 
@@ -17,6 +17,7 @@ except ModuleNotFoundError as error:
 else:
     with patch.object(sys, "path", [str(Path(__file__).resolve().parents[1] / "scripts"), *sys.path]):
         from clean_yambda import clean
+        import listen_album_signal as album_signal
         import listen_artist_rerank as rerank
         from listen_artist_slot import rank_one_slot
         from listen_catalog import DAY, summarize_user as summarize_catalog
@@ -221,3 +222,31 @@ class ReturnAnalysisTests(unittest.TestCase):
         self.assertEqual(variant[2].item, 4)
         tracks[0].fresh_24h = True
         self.assertEqual(*rank_one_slot(1, tracks, [0.7, 0.6, 0.5]))
+
+    def test_album_comparison_keeps_artist_anchor_and_excludes_same_bin(self):
+        t = CUTOFF
+        artists = np.array([-1, 1, 1, 1, 1, 2])
+        albums = np.array([-1, 1, 1, 2, 1, 1])
+        rows = [
+            (1, 1, t, "listen", 1, 70, 180),
+            (1, 4, t, "listen", 0, 90, 180),
+            (1, 2, t + 5, "listen", 0, 75, 180),
+            (1, 3, t + 10, "listen", 0, 50, 180),
+            (1, 5, t + 15, "listen", 0, 100, 180),
+        ]
+        groups, state = album_signal.observe(rows, artists, albums, Counter())
+        self.assertEqual(list(groups), [(1, 1, t, 1, 1)])
+        self.assertEqual(groups[1, 1, t, 1, 1].tolist(), [[1, 0], [1, 1]])
+        all_counts = np.zeros((2, 2, 2, 2), dtype=int)
+        self.assertEqual(album_signal.compare_user(groups, all_counts, np.zeros_like(all_counts)), {(1, 1): 100.0})
+        code, radix = album_signal.catalog_pairs(artists, albums)
+        continuation = [Counter(), Counter()]
+        delays = defaultdict(list)
+        album_signal.record_followups(state, code, radix, continuation, delays)
+        self.assertEqual(continuation[1]["same_album_listen_plus_7d"], 1)
+        self.assertEqual(delays[1, "same_album"], [5])
+        shallow_context = (1, 0, t - 5, 1, 1)
+        groups[shallow_context] = np.array([[1, 0], [1, 0]])
+        depth_totals = np.zeros((2, 2, 2), dtype=int)
+        self.assertEqual(album_signal.compare_signal_depth(groups, artists, depth_totals), {1: 50.0})
+        self.assertEqual(depth_totals[1].tolist(), [[2, 0], [2, 1]])
