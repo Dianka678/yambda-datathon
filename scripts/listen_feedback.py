@@ -114,7 +114,7 @@ def analyze_user(rows, totals):
 
 def bootstrap(counts, seed=SEED):
     rng = np.random.default_rng(seed)
-    repeats = np.empty((REPEATS, 2))
+    repeats = np.empty((REPEATS, counts.shape[1]))
     flattened = counts.reshape(len(counts), -1).astype(float)
     for start in range(0, REPEATS, 100):
         stop = min(start + 100, REPEATS)

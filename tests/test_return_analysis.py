@@ -18,6 +18,7 @@ else:
     with patch.object(sys, "path", [str(Path(__file__).resolve().parents[1] / "scripts"), *sys.path]):
         from clean_yambda import clean
         from listen_catalog import DAY, summarize_user as summarize_catalog
+        from listen_dislike_diagnostics import analyze_user as analyze_dislikes
         from listen_feedback import after, analyze_user
         from listen_return import CUTOFF, HORIZON, LAST_BIN, standardized_pp, summarize_user
 
@@ -125,3 +126,23 @@ class ReturnAnalysisTests(unittest.TestCase):
         self.assertEqual(audit["excluded_album_other_track_before_landmark"], 1)
         self.assertEqual(scores[1, 1].tolist(), [[3, 0], [3, 1]])
         self.assertEqual(sound[0, 0].tolist(), [1, 1])
+
+    def test_dislike_uses_pre_bin_artist_and_active_likes(self):
+        def event(item, time, kind="listen", source=0):
+            return (1, item, time, kind, source, 90, 180) if kind == "listen" else (1, item, time, kind, source, None, None)
+
+        t = CUTOFF
+        rows = [
+            event(2, t - 20, source=1),
+            event(3, t - 15, "like"), event(4, t - 10, "like"), event(5, t - 5, "like"),
+            event(1, t), event(3, t, "unlike"),
+            event(6, t), event(7, t, source=1),
+            event(1, t + 5, "dislike"), event(6, t + HORIZON, "dislike"),
+        ]
+        artists = np.array([-1, 1, 1, 3, 4, 5, 2, 2])
+        vectors = np.eye(8)
+        vectors[1] = vectors[3]
+        source, artists_result, profiles = analyze_dislikes(rows, artists, np.arange(8), vectors, Counter())
+        self.assertEqual(source[2].tolist(), [[1, 0], [2, 2]])
+        self.assertEqual(artists_result[2].tolist(), [[1, 1], [0, 0], [1, 1]])
+        self.assertEqual(profiles, [(1.0, 3, 1), (0.0, 2, 1)])

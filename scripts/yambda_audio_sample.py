@@ -63,7 +63,7 @@ class RangeBackedFile(io.RawIOBase):
         super().close()
 
 
-def sample(parquet, output):
+def sample(parquet, output, fraction=.5):
     rng = np.random.default_rng(20261205)
     ids, embeddings = [], []
     for group in GROUPS:
@@ -74,7 +74,7 @@ def sample(parquet, output):
             if raw.null_count or not np.all(np.diff(starts) == width):
                 raise ValueError("Expected one finite fixed-width vector per row")
             vectors = raw.values.slice(int(starts[0]), len(raw) * width).to_numpy().reshape(-1, width)
-            keep = rng.random(len(vectors)) < .5
+            keep = rng.random(len(vectors)) < fraction
             ids.append(batch.column("item_id").to_numpy()[keep])
             embeddings.append(vectors[keep].astype(np.float32))
     item_ids, vectors = np.concatenate(ids), np.concatenate(embeddings)
@@ -90,12 +90,14 @@ def main():
     inputs.add_argument("--input", type=Path)
     inputs.add_argument("--range-folder", type=Path)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--all-selected-rows", action="store_true", help="Use every row of the three fixed groups")
     args = parser.parse_args()
+    fraction = 1 if args.all_selected_rows else .5
     if args.input:
-        sample(pq.ParquetFile(args.input), args.output)
+        sample(pq.ParquetFile(args.input), args.output, fraction)
     else:
         with RangeBackedFile(args.range_folder) as source:
-            sample(pq.ParquetFile(source), args.output)
+            sample(pq.ParquetFile(source), args.output, fraction)
 
 
 if __name__ == "__main__":
