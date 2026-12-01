@@ -15,6 +15,28 @@ from d0_parquet_audit import COLUMNS, EVENT_TYPES, FILE_SHA256, REVISION, file_d
 KINDS = sorted(EVENT_TYPES)
 LISTEN = KINDS.index("listen")
 MISSING = np.iinfo(np.uint32).max
+VOCABULARY = pa.array(KINDS)
+
+
+def encode_rows(batch):
+    kinds = pc.index_in(pc.cast(batch.column("event_type"), pa.string()), value_set=VOCABULARY)
+    return np.column_stack([
+        pc.fill_null(pc.cast(kinds if name == "event_type" else batch.column(name), pa.uint32()), int(MISSING)).to_numpy()
+        for name in COLUMNS
+    ])
+
+
+def last_bin_start(rows):
+    uid, ts = rows[:, 0], rows[:, 2]
+    if np.any((uid[1:] < uid[:-1]) | ((uid[1:] == uid[:-1]) & (ts[1:] < ts[:-1]))):
+        raise ValueError("Duplicate scan expects rows ordered by uid and timestamp")
+    different = np.flatnonzero((uid != uid[-1]) | (ts != ts[-1]))
+    return int(different[-1]) + 1 if different.size else 0
+
+
+def repeated_bin_rows(rows):
+    neighbors = (rows[1:, 0] == rows[:-1, 0]) & (rows[1:, 2] == rows[:-1, 2])
+    return np.r_[False, neighbors] | np.r_[neighbors, False]
 
 
 def tally(counter, data):
@@ -25,9 +47,7 @@ def tally(counter, data):
 def count_duplicates(rows, duplicates):
     if len(rows) < 2:
         return
-    neighbors = (rows[1:, 0] == rows[:-1, 0]) & (rows[1:, 2] == rows[:-1, 2])
-    tied = np.r_[False, neighbors] | np.r_[neighbors, False]
-    distinct, counts = np.unique(rows[tied], axis=0, return_counts=True)
+    distinct, counts = np.unique(rows[repeated_bin_rows(rows)], axis=0, return_counts=True)
     for kind, name in enumerate(KINDS):
         duplicates[name] += int((counts[distinct[:, 3] == kind] - 1).sum())
 
@@ -53,17 +73,10 @@ def profile(path):
     events, duplicates, totals = defaultdict(Counter), Counter(), Counter()
     playback, length = defaultdict(Counter), defaultdict(Counter)
     carry = np.empty((0, len(COLUMNS)), dtype=np.uint32)
-    vocabulary = pa.array(KINDS)
-
     for batch in parquet.iter_batches(columns=COLUMNS, batch_size=262_144):
-        kinds = pc.index_in(pc.cast(batch.column("event_type"), pa.string()), value_set=vocabulary)
-        if kinds.null_count:
+        rows = encode_rows(batch)
+        if (rows[:, 3] == MISSING).any():
             raise ValueError("Unknown event type in the pinned file")
-        rows = np.column_stack([
-            kinds.to_numpy().astype(np.uint32) if name == "event_type" else
-            pc.fill_null(pc.cast(batch.column(name), pa.uint32()), int(MISSING)).to_numpy()
-            for name in COLUMNS
-        ])
         uid, item, ts, kind, source, ratio, duration = rows.T
         for label, field in (("uid", uid), ("item", item), ("timestamp", ts), ("source", source)):
             totals[f"missing_{label}"] += int(np.count_nonzero(field == MISSING))
@@ -84,11 +97,7 @@ def profile(path):
 
         # The file is sorted by uid and bin. Keep the last group for cross-batch duplicates.
         rows = np.concatenate((carry, rows))
-        uid, ts = rows[:, 0], rows[:, 2]
-        if np.any((uid[1:] < uid[:-1]) | ((uid[1:] == uid[:-1]) & (ts[1:] < ts[:-1]))):
-            raise ValueError("Duplicate scan expects rows ordered by uid and timestamp")
-        different_from_final = np.flatnonzero((uid != uid[-1]) | (ts != ts[-1]))
-        boundary = int(different_from_final[-1]) + 1 if different_from_final.size else 0
+        boundary = last_bin_start(rows)
         count_duplicates(rows[:boundary], duplicates)
         carry = rows[boundary:].copy()
 

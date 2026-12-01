@@ -1,0 +1,71 @@
+import json
+import sys
+import tempfile
+import unittest
+from collections import Counter
+from pathlib import Path
+from unittest.mock import patch
+
+try:
+    import numpy as np
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+except ModuleNotFoundError as error:
+    if error.name not in ("numpy", "pyarrow"):
+        raise
+    np = pa = pq = None
+else:
+    with patch.object(sys, "path", [str(Path(__file__).resolve().parents[1] / "scripts"), *sys.path]):
+        from clean_yambda import clean
+        from listen_return import CUTOFF, HORIZON, LAST_BIN, standardized_pp, summarize_user
+
+
+@unittest.skipUnless(pa is not None, "Install requirements-research.txt")
+class ReturnAnalysisTests(unittest.TestCase):
+    def test_snapshot_deduplication_across_batches_preserves_reaction_nulls(self):
+        raw = pa.table({
+            "uid": pa.array([1] * 6, type=pa.uint32()),
+            "timestamp": pa.array([1, 1, 1, 2, 3, 4], type=pa.uint32()),
+            "item_id": pa.array([2, 3, 2, 2, 4, 5], type=pa.uint32()),
+            "is_organic": pa.array([0, 0, 0, 1, 0, 0], type=pa.uint8()),
+            "played_ratio_pct": pa.array([110, 100, 110, None, None, 0], type=pa.uint16()),
+            "track_length_seconds": pa.array([200, 100, 200, None, 200, 200], type=pa.uint32()),
+            "event_type": pa.array(["listen", "listen", "listen", "like", "listen", "listen"]).dictionary_encode(),
+        })
+        with tempfile.TemporaryDirectory() as directory:
+            source, output = Path(directory) / "raw.parquet", Path(directory) / "clean"
+            pq.write_table(raw, source)
+            clean(source, output, batch_size=2)
+            cleaned = pq.read_table(output / "multi_event_clean.parquet")
+            audit = json.loads((output / "audit.json").read_text())
+        self.assertEqual(cleaned.column("played_ratio_pct").to_pylist(), [110, 100, None, 0])
+        self.assertEqual(audit["exact_duplicate_extra_rows"], 1)
+        self.assertEqual(audit["invalid_rows_after_deduplication"], 1)
+        self.assertEqual(audit["retained_reactions"], 1)
+
+    def test_return_time_and_first_index_eligibility(self):
+        def row(item, t, ratio=100, source=0):
+            return (1, item, t, "listen", source, ratio, 190)
+
+        t = CUTOFF
+        rows = [
+            row(1, t - 1), row(1, t),
+            row(2, t, 110), row(2, t, 110), row(2, t + HORIZON),
+            row(3, t), row(3, t + HORIZON + 1),
+            row(4, t), row(4, t, 110), row(4, t + 1),
+            row(5, t, None), row(5, t + 1),
+            row(6, LAST_BIN - HORIZON + 1),
+            row(7, t, 110), row(7, t, 110),
+        ]
+        audit = Counter()
+        counts = summarize_user(sorted(rows, key=lambda event: event[2]), audit)
+        self.assertEqual(counts[0, 1].tolist(), [[1, 0], [2, 1]])
+        self.assertEqual(counts[1, 1].tolist(), [[1, 0], [0, 0]])
+        self.assertEqual(audit["excluded_conflict_or_undated"], 1)
+        self.assertEqual(audit["excluded_unknown_or_invalid_index_fields"], 1)
+        self.assertEqual(audit["eligible_pairs_recovered_by_exact_deduplication"], 2)
+
+    def test_standardization_uses_above_100_group_weights(self):
+        counts = np.array([[[100, 30], [10, 6]], [[100, 80], [30, 27]]])
+        self.assertAlmostEqual(float(standardized_pp(counts)), 15.0)
+        self.assertTrue(np.isnan(standardized_pp(np.array([[[0, 0], [10, 6]]]))))
