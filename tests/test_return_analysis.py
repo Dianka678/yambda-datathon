@@ -18,6 +18,7 @@ else:
     with patch.object(sys, "path", [str(Path(__file__).resolve().parents[1] / "scripts"), *sys.path]):
         from clean_yambda import clean
         import listen_artist_rerank as rerank
+        from listen_artist_slot import rank_one_slot
         from listen_catalog import DAY, summarize_user as summarize_catalog
         from listen_dislike_diagnostics import analyze_user as analyze_dislikes
         from listen_feedback import after, analyze_user
@@ -200,7 +201,23 @@ class ReturnAnalysisTests(unittest.TestCase):
         group = {track.item: track.history_group for track in daily[0]}
         self.assertEqual(group[2], 2)
         self.assertEqual(group[4], 0)
+        self.assertTrue(daily[0][0].fresh_24h)
+        self.assertFalse(daily[0][1].fresh_24h)
         self.assertEqual(audit["test_candidate_tracks"], 6)
         self.assertEqual(delays, [10, 5])
         self.assertEqual(catalog, delays)
         self.assertIsNone(rerank.first_other_after([(t, 3), (t + 1, 3), (t + HORIZON + 5, 4)], t, 3))
+
+    def test_one_artist_slot_keeps_first_two_and_does_not_replace_existing_match(self):
+        tracks = [
+            rerank.Candidate(1, 1, 0, 0, 0, 0),
+            rerank.Candidate(2, 2, 0, 0, 1, 0),
+            rerank.Candidate(3, 3, 0, 0, 1, 0),
+            rerank.Candidate(4, 4, 1, 2, 1, 0, True),
+            rerank.Candidate(5, 5, 2, 2, 0, 1, True),
+        ]
+        control, variant = rank_one_slot(1, tracks, [0.7, 0.6, 0.5])
+        self.assertEqual(control[:2], variant[:2])
+        self.assertEqual(variant[2].item, 4)
+        tracks[0].fresh_24h = True
+        self.assertEqual(*rank_one_slot(1, tracks, [0.7, 0.6, 0.5]))

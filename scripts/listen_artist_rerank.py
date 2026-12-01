@@ -37,6 +37,7 @@ class Candidate:
     history_group: int
     listen_plus: int
     disliked: int
+    fresh_24h: bool = False
 
 
 def phase(day_start):
@@ -121,7 +122,9 @@ def user_candidates(rows, artists, train, audit, artist_sizes):
                     train[length_group, history_group] += (1, positive)
                 else:
                     disliked = int(after(dislikes[item], ts) > 0) if item in dislikes else 0
-                    test_group.append(Candidate(item, artist, length_group, history_group, positive, disliked))
+                    last_organic = organic.get(artist)
+                    fresh_24h = last_organic is not None and day_start - last_organic <= DAY
+                    test_group.append(Candidate(item, artist, length_group, history_group, positive, disliked, fresh_24h))
         organic.update(organic_updates)
         if test_group:
             audit["test_candidate_tracks"] += len(test_group)
@@ -158,11 +161,15 @@ def fit_scores(train):
     return baseline, ever, fresh
 
 
+def break_tie(uid, item):
+    return blake2s(f"{uid}:{item}".encode("ascii"), digest_size=8).digest()
+
+
 def rank_day(uid, candidates, scores):
     baseline, ever, fresh = scores
     entries = []
     for c in candidates:
-        tie = blake2s(f"{uid}:{c.item}".encode("ascii"), digest_size=8).digest()
+        tie = break_tie(uid, c.item)
         known = ever[c.length_group, int(c.history_group > 0)]
         recency = fresh[c.length_group, c.history_group]
         entries.append((c, tie, (baseline[c.length_group], known, recency, (int(c.history_group == 2), known))))
