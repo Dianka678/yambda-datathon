@@ -21,6 +21,7 @@ else:
         from listen_dislike_diagnostics import analyze_user as analyze_dislikes
         from listen_feedback import after, analyze_user
         from listen_return import CUTOFF, HORIZON, LAST_BIN, standardized_pp, summarize_user
+        import listen_weekly_adaptation as weekly
 
 
 @unittest.skipUnless(pa is not None, "Install requirements-research.txt")
@@ -146,3 +147,35 @@ class ReturnAnalysisTests(unittest.TestCase):
         self.assertEqual(source[2].tolist(), [[1, 0], [2, 2]])
         self.assertEqual(artists_result[2].tolist(), [[1, 1], [0, 0], [1, 1]])
         self.assertEqual(profiles, [(1.0, 3, 1), (0.0, 2, 1)])
+
+    def test_weekly_reaction_boundary_and_history_are_chronological(self):
+        t = weekly.FIRST_WEEK * weekly.WEEK + weekly.EARLY
+        rows = [
+            (1, 2, t - 5, "listen", 1, 100, 190),
+            (1, 3, t - 5, "dislike", 0, None, None),
+            (1, 3, t - 5, "dislike", 0, None, None),
+            (1, 1, t, "listen", 0, 51, 190),
+            (1, 4, t, "listen", 0, 50, 190),
+            (1, 5, t, "listen", 1, 90, 190),
+            (1, 3, t, "dislike", 0, None, None),
+        ]
+        audit = Counter()
+        artists = np.array([-1, 7, 7, 10, 9, 9])
+        weeks, quality = weekly.user_history(rows, artists, np.full(6, -1), np.empty((0, 8)), audit)
+        actual = weeks[weekly.FIRST_WEEK]
+        self.assertEqual(actual[[weekly.EARLY_D, weekly.D, weekly.N, weekly.L, weekly.FAMILIAR]].tolist(), [1, 1, 2, 1, 1])
+        self.assertEqual(quality[1].tolist(), [[1, 0], [1, 1]])
+        self.assertEqual(audit["exact_duplicate_extra_reactions"], 1)
+
+    def test_weekly_comparison_matches_same_volume_and_uses_prior_weeks(self):
+        weeks = np.zeros((weekly.LAST_WEEK + 1, 10))
+        for w, count in enumerate([2, 4, 7, 5, 9], start=2):
+            weeks[w, weekly.N] = 10
+            weeks[w, weekly.L] = count
+        weeks[4:7, weekly.EARLY_N] = [10, 20, 50]
+        weeks[5:7, weekly.EARLY_D] = [2, 2]
+        matched, exposed, control = weekly.paired_weeks(
+            weeks, weekly.EARLY_D, 2, None, weekly.METRICS["listen_plus_pp"]
+        )
+        np.testing.assert_allclose(matched, [[40, 70, 20], [70, 50, 30]])
+        self.assertEqual((exposed, control), (1, 1))
