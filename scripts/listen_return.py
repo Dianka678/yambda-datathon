@@ -15,7 +15,7 @@ from listen_research import CUTOFF, REPEATS, interval, selected_rows
 
 BUCKETS = range(5, 25)
 LAST_BIN = 26_000_000
-HORIZON = 120_960
+HORIZON = 7 * 24 * 60 * 60
 SEED = 20261203
 LENGTHS = ("lt120", "120_to_lt240", "ge240")
 STRATA = [f"{source}_{length}" for source in ("recommendation", "organic") for length in LENGTHS]
@@ -148,7 +148,7 @@ def experiment(path):
         repeats[start:stop] = standardized_pp(clean_counts[samples].sum(axis=1))
     return {
         "revision": REVISION, "file_sha256": FILE_SHA256, "first_bin": CUTOFF, "last_bin": LAST_BIN,
-        "horizon_bins": HORIZON, "uid_hash_buckets": list(BUCKETS), "cohort_users": len(seen_users),
+        "horizon_seconds": HORIZON, "uid_hash_buckets": list(BUCKETS), "cohort_users": len(seen_users),
         "eligible_users": len(per_user), "bootstrap_seed": SEED, "bootstrap_repeats": REPEATS,
         "group_users": {
             key: int(np.count_nonzero(clean_counts[:, :, index, 0].sum(axis=1)))
@@ -168,7 +168,7 @@ def plot(result, destination):
     values = [100 * clean[group]["share"] for group in ("exact_100", "above_100")]
     bars = rates.barh(["Ровно 100%", "Выше 100%"], values, color=["#697d9b", "#355bc0"], height=.55)
     rates.bar_label(bars, labels=[f"{value:.2f}%".replace(".", ",") for value in values], padding=5)
-    rates.set(xlabel="Доля возвратов, %", title="Возврат к треку за 7 суток", xlim=(0, 27))
+    rates.set(xlabel="Доля возвратов, %", title="Возврат к треку за 7 суток", xlim=(0, max(values) + 7))
 
     bounds = clean["ci95_pp"]
     center = clean["standardized_gap_pp"]

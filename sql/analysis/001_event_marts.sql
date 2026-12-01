@@ -151,13 +151,14 @@ WITH counts AS (
 history AS (
     SELECT analysis_run_id, uid, source_time_bin,
            coalesce(sum(n_tracks_in_bin) OVER (
-               user_bins RANGE BETWEEN 518400 PRECEDING AND 1 PRECEDING
+               user_bins RANGE BETWEEN 2592000 PRECEDING AND 1 PRECEDING
            ), 0)::bigint AS prior_listens_30d,
            source_time_bin - lag(source_time_bin) OVER user_bins AS bins_since_previous_listen
     FROM counts
     WINDOW user_bins AS (PARTITION BY analysis_run_id, uid ORDER BY source_time_bin)
 )
-SELECT h.*, h.source_time_bin >= r.history_start_bin + 518400 AS has_full_history_30d
+SELECT h.*, h.source_time_bin >= r.history_start_bin + 2592000 AS has_full_history_30d,
+       h.bins_since_previous_listen AS seconds_since_previous_listen
 FROM history AS h
 JOIN analytics.analysis_run AS r USING (analysis_run_id);
 
@@ -213,12 +214,12 @@ SELECT f.analysis_run_id, f.uid, f.item_id, f.source, f.source_time_bin,
             WHEN f.track_length_seconds < 240 THEN '120_to_lt240'
             ELSE 'ge240' END AS length_segment,
        CASE WHEN f.played_ratio_pct = 100 THEN 'exact_100' ELSE 'above_100' END AS playback_group,
-       coalesce(f.next_listen_bin <= f.source_time_bin + 120960, false) AS returned_7d,
+       coalesce(f.next_listen_bin <= f.source_time_bin + 604800, false) AS returned_7d,
        f.is_eligible AS eligible_under_strict_policy
 FROM analytics.first_listen AS f
 JOIN analytics.analysis_run AS r USING (analysis_run_id)
 WHERE f.is_eligible_after_dedup AND f.track_length_seconds > 0 AND f.played_ratio_pct >= 100
-  AND f.source_time_bin BETWEEN r.cutoff_bin AND r.last_observed_bin - 120960;
+  AND f.source_time_bin BETWEEN r.cutoff_bin AND r.last_observed_bin - 604800;
 
 CREATE OR REPLACE VIEW analytics.return_by_user AS
 SELECT analysis_run_id, uid, source, length_segment, playback_group,
@@ -269,7 +270,7 @@ WITH clean_events AS (
     FROM analytics.reaction_clean
 ),
 events_by_week AS (
-    SELECT e.*, floor((e.source_time_bin - r.week_anchor)::numeric / 120960)::bigint AS week_key
+    SELECT e.*, floor((e.source_time_bin - r.week_anchor)::numeric / 604800)::bigint AS week_key
     FROM clean_events AS e
     JOIN analytics.analysis_run AS r USING (analysis_run_id)
 ),
@@ -288,10 +289,10 @@ counters AS (
     GROUP BY analysis_run_id, item_id, source, week_key
 )
 SELECT c.*, c.n_like_events - c.n_unlike_events AS like_event_balance,
-       r.week_anchor + c.week_key * 120960 AS week_start_bin,
-       r.week_anchor + (c.week_key + 1) * 120960 AS week_end_bin_exclusive,
-       r.week_anchor + c.week_key * 120960 < r.history_start_bin
-       OR r.week_anchor + (c.week_key + 1) * 120960 > r.last_observed_bin + 1 AS is_partial_week
+       r.week_anchor + c.week_key * 604800 AS week_start_bin,
+       r.week_anchor + (c.week_key + 1) * 604800 AS week_end_bin_exclusive,
+       r.week_anchor + c.week_key * 604800 < r.history_start_bin
+       OR r.week_anchor + (c.week_key + 1) * 604800 > r.last_observed_bin + 5 AS is_partial_week
 FROM counters AS c
 JOIN analytics.analysis_run AS r USING (analysis_run_id);
 

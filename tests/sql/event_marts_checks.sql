@@ -1,8 +1,8 @@
 BEGIN;
 
 INSERT INTO analytics.analysis_run VALUES
-    ('10000000-0000-0000-0000-000000000001', 0, 600000, 900000, 0),
-    ('10000000-0000-0000-0000-000000000002', 0, 600000, 900000, 0);
+    ('10000000-0000-0000-0000-000000000001', 0, 3000000, 4500000, 0),
+    ('10000000-0000-0000-0000-000000000002', 0, 3000000, 4500000, 0);
 
 INSERT INTO analytics.run_batch VALUES
     ('10000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001'),
@@ -13,37 +13,37 @@ INSERT INTO core.event
 SELECT ('20000000-0000-0000-0000-00000000000' || batch)::uuid,
        row_id, uid, item, ts, kind, source, ratio, duration
 FROM (VALUES
-    (1, 1, 1, 1, 599999, 'listen', 0, 100, 180),
-    (1, 2, 1, 1, 600001, 'listen', 0, 100, 180),
-    (1, 3, 1, 2, 600000, 'listen', 0, 110, 180),
-    (2, 1, 1, 2, 600000, 'listen', 0, 110, 180),
-    (1, 4, 1, 2, 720960, 'listen', 0, 100, 180),
-    (1, 5, 1, 3, 600000, 'listen', 0, 100, 180),
-    (1, 6, 1, 3, 721000, 'listen', 0, 100, 180),
-    (1, 7, 1, 4, 600000, 'listen', 1, 100, 180),
-    (1, 8, 1, 4, 600000, 'listen', 1, 110, 180),
-    (1, 9, 1, 5, 600001, 'listen', 0, NULL, 180),
-    (1, 10, 1, 5, 600002, 'listen', 0, 100, 180),
+    (1, 1, 1, 1, 2999995, 'listen', 0, 100, 180),
+    (1, 2, 1, 1, 3000005, 'listen', 0, 100, 180),
+    (1, 3, 1, 2, 3000000, 'listen', 0, 110, 180),
+    (2, 1, 1, 2, 3000000, 'listen', 0, 110, 180),
+    (1, 4, 1, 2, 3604800, 'listen', 0, 100, 180),
+    (1, 5, 1, 3, 3000000, 'listen', 0, 100, 180),
+    (1, 6, 1, 3, 3605000, 'listen', 0, 100, 180),
+    (1, 7, 1, 4, 3000000, 'listen', 1, 100, 180),
+    (1, 8, 1, 4, 3000000, 'listen', 1, 110, 180),
+    (1, 9, 1, 5, 3000005, 'listen', 0, NULL, 180),
+    (1, 10, 1, 5, 3000010, 'listen', 0, 100, 180),
     (1, 11, 1, 6, NULL, 'listen', 0, 100, 180),
-    (1, 12, 1, 6, 600001, 'listen', 0, 100, 180),
-    (1, 13, 1, 7, 899999, 'listen', 0, 100, 180),
-    (1, 14, 1, 8, 81599, 'listen', 0, 10, 180),
-    (1, 15, 1, 9, 81600, 'listen', 0, 10, 180),
-    (1, 16, 1, 2, 600000, 'like', 0, NULL, NULL),
-    (2, 2, 1, 2, 600000, 'like', 0, NULL, NULL),
-    (1, 17, 1, 2, 600010, 'unlike', 0, NULL, NULL),
-    (1, 18, 1, 2, 600010, 'dislike', 0, NULL, NULL),
-    (1, 19, 1, 2, 600010, 'undislike', 0, NULL, NULL),
-    (1, 20, 1, 10, 600000, 'listen', 0, 50, 119),
-    (1, 21, 1, 11, 600000, 'listen', 0, 51, 240),
-    (1, 22, 2, 205, 600000, 'listen', 1, 110, 180),
-    (1, 23, 2, 206, 600000, 'listen', 1, 100, 180),
-    (1, 24, 2, 206, 600001, 'listen', 1, 100, 180)
+    (1, 12, 1, 6, 3000005, 'listen', 0, 100, 180),
+    (1, 13, 1, 7, 4499995, 'listen', 0, 100, 180),
+    (1, 14, 1, 8, 407995, 'listen', 0, 10, 180),
+    (1, 15, 1, 9, 408000, 'listen', 0, 10, 180),
+    (1, 16, 1, 2, 3000000, 'like', 0, NULL, NULL),
+    (2, 2, 1, 2, 3000000, 'like', 0, NULL, NULL),
+    (1, 17, 1, 2, 3000050, 'unlike', 0, NULL, NULL),
+    (1, 18, 1, 2, 3000050, 'dislike', 0, NULL, NULL),
+    (1, 19, 1, 2, 3000050, 'undislike', 0, NULL, NULL),
+    (1, 20, 1, 10, 3000000, 'listen', 0, 50, 119),
+    (1, 21, 1, 11, 3000000, 'listen', 0, 51, 240),
+    (1, 22, 2, 205, 3000000, 'listen', 1, 110, 180),
+    (1, 23, 2, 206, 3000000, 'listen', 1, 100, 180),
+    (1, 24, 2, 206, 3000005, 'listen', 1, 100, 180)
 ) AS sample(batch, row_id, uid, item, ts, kind, source, ratio, duration);
 
 INSERT INTO core.event
 SELECT '20000000-0000-0000-0000-000000000001', 100 + i, 2, 100 + i,
-       599900, 'listen', 0, 0, 180
+       2999500, 'listen', 0, 0, 180
 FROM generate_series(1, 30) AS fixture(i);
 
 REFRESH MATERIALIZED VIEW bi.track_week_kpi_cache;
@@ -64,7 +64,7 @@ BEGIN
     END IF;
     IF (SELECT count(*) FROM analytics.first_listen WHERE analysis_run_id = a AND NOT is_eligible_after_dedup
         AND ((item_id = 4 AND exclusion_after_dedup = 'conflicting_first_bin')
-          OR (item_id = 5 AND exclusion_after_dedup = 'invalid_ratio' AND source_time_bin = 600001)
+          OR (item_id = 5 AND exclusion_after_dedup = 'invalid_ratio' AND source_time_bin = 3000005)
           OR (item_id = 6 AND exclusion_after_dedup = 'undated_history'))) <> 3 THEN
         RAISE EXCEPTION 'Exclude ambiguous chronology, keep earliest invalid label';
     END IF;
@@ -73,9 +73,9 @@ BEGIN
         RAISE EXCEPTION 'Strict Listen+ threshold';
     END IF;
     IF (SELECT count(*) FROM analytics.user_listen_history_30d WHERE analysis_run_id = a
-        AND source_time_bin = 600000 AND has_full_history_30d
-        AND ((uid = 1 AND prior_listens_30d = 2 AND bins_since_previous_listen = 1)
-          OR (uid = 2 AND prior_listens_30d = 30 AND bins_since_previous_listen = 100))) <> 2 THEN
+        AND source_time_bin = 3000000 AND has_full_history_30d
+        AND ((uid = 1 AND prior_listens_30d = 2 AND seconds_since_previous_listen = 5)
+          OR (uid = 2 AND prior_listens_30d = 30 AND seconds_since_previous_listen = 500))) <> 2 THEN
         RAISE EXCEPTION 'History boundary or current-bin leakage';
     END IF;
     IF NOT EXISTS (SELECT 1 FROM analytics.activity_by_source WHERE analysis_run_id = a

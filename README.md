@@ -59,7 +59,7 @@ python scripts/d0_parquet_audit.py \
 | Метрики и договорённости о данных | [Метрики](docs/metrics.md), [контракты](docs/contracts.md) |
 | БД и получение данных | [БД](docs/database.md), [разбор архива](docs/database-kit-review.md) |
 | Дашборд и ML поверх БД | [Архитектура PostgreSQL](docs/architecture.md), [безопасность](docs/security.md) |
-| Качество и гипотезы | [Единая сводка](reports/research-summary.md), [профиль и очистка Yambda 50M](reports/dataset-profile.md), [графики раннего EDA](reports/eda.md), [SQL-витрины](sql/README.md) |
+| Качество и гипотезы | [Единая сводка](reports/research-summary.md), [профиль и очистка Yambda 50M](reports/dataset-profile.md), [графики раннего EDA](reports/eda.md), [длина, повторы и реакции](reports/length-feedback.md), [SQL-витрины](sql/README.md) |
 | ML | [Постановка](docs/ml.md), [каталог реализации](ml/README.md) |
 | Дашборд | [Задание и будущий запуск](dashboard/README.md) |
 | Презентация | [Сценарий](presentation/README.md) |

@@ -17,6 +17,7 @@ except ModuleNotFoundError as error:
 else:
     with patch.object(sys, "path", [str(Path(__file__).resolve().parents[1] / "scripts"), *sys.path]):
         from clean_yambda import clean
+        from listen_feedback import after, analyze_user
         from listen_return import CUTOFF, HORIZON, LAST_BIN, standardized_pp, summarize_user
 
 
@@ -69,3 +70,35 @@ class ReturnAnalysisTests(unittest.TestCase):
         counts = np.array([[[100, 30], [10, 6]], [[100, 80], [30, 27]]])
         self.assertAlmostEqual(float(standardized_pp(counts)), 15.0)
         self.assertTrue(np.isnan(standardized_pp(np.array([[[0, 0], [10, 6]]]))))
+
+    def test_reaction_lag_and_repeat_frequency_use_distinct_future_bins(self):
+        t = CUTOFF
+        rows = [
+            (1, 10, t, "listen", 0, 110, 180),
+            (1, 10, t, "dislike", 0, None, None),
+            (1, 10, t + 1, "like", 0, None, None),
+            (1, 10, t + 2, "listen", 0, 100, 180),
+            (1, 10, t + 2, "listen", 0, 90, 180),
+            (1, 10, t + 2, "listen", 0, 90, 180),
+            (1, 10, t + 7, "unlike", 1, None, None),
+            (1, 10, t + HORIZON, "listen", 0, 99, 180),
+            (1, 10, t + HORIZON + 1, "listen", 0, 99, 180),
+            (1, 20, t, "listen", 1, 85, 180),
+            (1, 20, t + 1, "like", 1, None, None),
+            (1, 20, t + 1, "unlike", 1, None, None),
+        ]
+        totals = {
+            "audit": Counter(), "late_events": [Counter(), Counter()],
+            "depth": [(Counter(), Counter(), Counter()) for _ in range(6)],
+            "frequency": [[Counter(), Counter()] for _ in range(6)],
+            "first_likes": [0, 0], "unlike_lag_bins": [Counter(), Counter()],
+        }
+        counts = analyze_user(rows, totals)
+        self.assertEqual(after([t, t + HORIZON, t + HORIZON + 1], t), 1)
+        self.assertEqual(totals["frequency"][1][1], {2: 1})
+        self.assertEqual(totals["depth"][1][2]["dislike_same_bin"], 1)
+        self.assertEqual(totals["depth"][1][2]["dislike_7d"], 0)
+        self.assertEqual(totals["unlike_lag_bins"][0], {6: 1})
+        self.assertEqual(totals["first_likes"], [1, 0])
+        self.assertEqual(totals["audit"]["exact_duplicate_extra_rows"], 1)
+        self.assertEqual(counts[1, 1, 0].tolist(), [1, 1])

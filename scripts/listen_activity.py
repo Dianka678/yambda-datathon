@@ -13,14 +13,14 @@ from d0_parquet_audit import Audit, FILE_SHA256, REVISION, file_digest, valid_id
 from listen_research import CUTOFF, REPEATS, interval, selected_rows
 
 BUCKETS = (1, 2, 3, 4)
-LOOKBACK_BINS = 518_400
+LOOKBACK_SECONDS = 30 * 24 * 60 * 60
 HIGH_ACTIVITY = 30
 SEED = 20261202
 CELLS = ("low_rec", "low_org", "high_rec", "high_org")
 
 
 def prior_count(history, ts):
-    return bisect_left(history, ts) - bisect_left(history, ts - LOOKBACK_BINS)
+    return bisect_left(history, ts) - bisect_left(history, ts - LOOKBACK_SECONDS)
 
 
 def summarize_user(rows):
@@ -87,7 +87,7 @@ def experiment(path):
         matched = {"users": 0, "contrast_pp": None, **interval(np.full(REPEATS, np.nan))}
     return {
         "revision": REVISION, "file_sha256": FILE_SHA256, "cutoff": CUTOFF,
-        "holdout_uid_hash_buckets": BUCKETS, "lookback_bins": LOOKBACK_BINS,
+        "holdout_uid_hash_buckets": BUCKETS, "lookback_seconds": LOOKBACK_SECONDS,
         "high_activity_from": HIGH_ACTIVITY, "bootstrap_seed": SEED, "bootstrap_repeats": REPEATS,
         "cohort_users": len(seen_users), "eligible_users": len(counts), "candidates": candidates,
         "excluded_candidates": candidates - int(n.sum()),
