@@ -133,8 +133,8 @@ def paired_weeks(weeks, trigger, lower, upper, metric):
     return (paired / exposed, exposed, controls) if exposed else None
 
 
-def bootstrap_mean(values):
-    rng = np.random.default_rng(SEED)
+def bootstrap_mean(values, seed=SEED):
+    rng = np.random.default_rng(seed)
     resampled = []
     for start in range(0, REPEATS, 100):
         stop = min(start + 100, REPEATS)

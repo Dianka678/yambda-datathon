@@ -17,6 +17,7 @@ except ModuleNotFoundError as error:
 else:
     with patch.object(sys, "path", [str(Path(__file__).resolve().parents[1] / "scripts"), *sys.path]):
         from clean_yambda import clean
+        import listen_artist_rerank as rerank
         from listen_catalog import DAY, summarize_user as summarize_catalog
         from listen_dislike_diagnostics import analyze_user as analyze_dislikes
         from listen_feedback import after, analyze_user
@@ -179,3 +180,27 @@ class ReturnAnalysisTests(unittest.TestCase):
         )
         np.testing.assert_allclose(matched, [[40, 70, 20], [70, 50, 30]])
         self.assertEqual((exposed, control), (1, 1))
+
+    def test_rerank_freezes_daily_history_and_checks_new_tracks_only(self):
+        t = ((CUTOFF + rerank.DAY - 1) // rerank.DAY) * rerank.DAY
+        artists = np.array([-1, 1, 1, 2, 2, 2, 3, 4, 5, 6, 7])
+
+        def listen(item, ts, source=0, ratio=90):
+            return (1, item, ts, "listen", source, ratio, 180)
+
+        rows = [
+            listen(1, t - 5, 1), listen(3, t, 1), listen(2, t + 5), listen(4, t + 5),
+            listen(6, t + 5), listen(7, t + 5), listen(8, t + 5),
+            listen(4, t + rerank.DAY), listen(5, t + rerank.DAY),
+        ]
+        audit = Counter()
+        daily, delays, catalog = rerank.user_candidates(
+            rows, artists, np.zeros((3, 3, 2), dtype=int), audit, np.bincount(artists[artists >= 0])
+        )
+        group = {track.item: track.history_group for track in daily[0]}
+        self.assertEqual(group[2], 2)
+        self.assertEqual(group[4], 0)
+        self.assertEqual(audit["test_candidate_tracks"], 6)
+        self.assertEqual(delays, [10, 5])
+        self.assertEqual(catalog, delays)
+        self.assertIsNone(rerank.first_other_after([(t, 3), (t + 1, 3), (t + HORIZON + 5, 4)], t, 3))
