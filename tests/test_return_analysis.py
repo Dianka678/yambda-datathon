@@ -22,6 +22,7 @@ else:
         from listen_artist_slot import rank_one_slot
         from listen_catalog import DAY, summarize_user as summarize_catalog
         import listen_context_timing as context_timing
+        import listen_temporary_taste as taste
         from listen_dislike_diagnostics import analyze_user as analyze_dislikes
         from listen_feedback import after, analyze_user
         from listen_return import CUTOFF, HORIZON, LAST_BIN, standardized_pp, summarize_user
@@ -270,3 +271,26 @@ class ReturnAnalysisTests(unittest.TestCase):
         self.assertEqual(shifts[0, 1].tolist(), [[1, 0], [1, 1], [0, 0]])
         self.assertEqual(ages[0, 2].tolist(), [2, 1])
         self.assertEqual(context_timing.matched_effect(shifts), -100.0)
+
+    def test_taste_burst_uses_pre_burst_history_and_two_disjoint_day_windows(self):
+        t = CUTOFF
+        rows = []
+        for d in range(1, 7):
+            for offset in (0, 5):
+                rows.append((1, 0, t - d * DAY + offset, "listen", 1, 40, 180))
+        rows.extend([
+            (1, 1, t, "listen", 1, 70, 180),
+            (1, 2, t + 5, "listen", 1, 80, 180),
+            (1, 3, t + 5, "listen", 0, 80, 180),
+            (1, 4, t + DAY + 5, "listen", 1, 90, 180),
+            (1, 0, t + DAY + 10, "listen", 1, 90, 180),
+            (1, 3, t + DAY + 10, "listen", 0, 90, 180),
+        ])
+        vectors = np.array([[0, 1], [1, 0], [1, 0], [1, 0], [1, 0]], dtype=float)
+        audit = Counter()
+        episodes = taste.collect_user(sorted(rows, key=lambda row: row[2]), np.arange(len(vectors)), vectors, audit)
+        self.assertEqual(audit["burst_rare"], 1)
+        self.assertEqual(len(episodes), 1)
+        self.assertEqual(episodes[0].counts.tolist(), [[1, 1, 0, 0], [1, 0, 1, 1]])
+        self.assertEqual(taste.episode_metric(episodes[0], "organic").tolist(), [100.0, 0.0])
+        self.assertIsNone(taste.episode_metric(episodes[0], "recommendation"))
