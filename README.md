@@ -2,7 +2,7 @@
 
 Исследование качества музыкальных рекомендаций на Yambda. Второй чекпоинт **4 декабря 2026 года**, внутренняя репетиция **3 декабря**. По презентации открытия сдача **6 декабря в 12:00**, защита **8 декабря**. Слот выступления уточняют организаторы. [Расписание и источники](docs/sources.md)
 
-**Текущий этап.** Готовы полный аудит и очистка Yambda 50M, результаты трёх гипотез на Parquet и SQL-витрины для PostgreSQL. Для дашборда нужен опубликованный релиз в командной БД. Обучение модели впереди. [Сводка для команды](reports/research-summary.md) · [SQL и проверка](sql/README.md)
+**Текущий этап.** Готовы аудит и очистка Yambda 50M, исследования на Parquet и SQL-витрины для первых трёх гипотез. Альбомы, исполнители и группы звучания исследованы на отдельной когорте. Для дашборда нужен опубликованный релиз в командной БД. Обучение модели впереди. [Реестр исследований](reports/hypotheses-register.md) · [SQL и проверка](sql/README.md)
 
 ## Начать работу
 
@@ -59,7 +59,7 @@ python scripts/d0_parquet_audit.py \
 | Метрики и договорённости о данных | [Метрики](docs/metrics.md), [контракты](docs/contracts.md) |
 | БД и получение данных | [БД](docs/database.md), [разбор архива](docs/database-kit-review.md) |
 | Дашборд и ML поверх БД | [Архитектура PostgreSQL](docs/architecture.md), [безопасность](docs/security.md) |
-| Качество и гипотезы | [Единая сводка](reports/research-summary.md), [профиль и очистка Yambda 50M](reports/dataset-profile.md), [графики раннего EDA](reports/eda.md), [длина, повторы и реакции](reports/length-feedback.md), [SQL-витрины](sql/README.md) |
+| Качество и гипотезы | [Единая сводка](reports/research-summary.md), [реестр H1–H11](reports/hypotheses-register.md), [профиль и очистка](reports/dataset-profile.md), [EDA](reports/eda.md), [длина и реакции](reports/length-feedback.md), [альбомы, артисты и звучание](reports/catalog-analysis.md), [SQL-витрины](sql/README.md) |
 | ML | [Постановка](docs/ml.md), [каталог реализации](ml/README.md) |
 | Дашборд | [Задание и будущий запуск](dashboard/README.md) |
 | Презентация | [Сценарий](presentation/README.md) |

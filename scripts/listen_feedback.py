@@ -112,8 +112,8 @@ def analyze_user(rows, totals):
     return contrasts
 
 
-def bootstrap(counts):
-    rng = np.random.default_rng(SEED)
+def bootstrap(counts, seed=SEED):
+    rng = np.random.default_rng(seed)
     repeats = np.empty((REPEATS, 2))
     flattened = counts.reshape(len(counts), -1).astype(float)
     for start in range(0, REPEATS, 100):

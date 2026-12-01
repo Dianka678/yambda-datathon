@@ -17,6 +17,7 @@ except ModuleNotFoundError as error:
 else:
     with patch.object(sys, "path", [str(Path(__file__).resolve().parents[1] / "scripts"), *sys.path]):
         from clean_yambda import clean
+        from listen_catalog import DAY, summarize_user as summarize_catalog
         from listen_feedback import after, analyze_user
         from listen_return import CUTOFF, HORIZON, LAST_BIN, standardized_pp, summarize_user
 
@@ -102,3 +103,25 @@ class ReturnAnalysisTests(unittest.TestCase):
         self.assertEqual(totals["first_likes"], [1, 0])
         self.assertEqual(totals["audit"]["exact_duplicate_extra_rows"], 1)
         self.assertEqual(counts[1, 1, 0].tolist(), [1, 1])
+
+    def test_catalog_exposure_precedes_followup_and_familiarity_uses_past_bins(self):
+        def event(item, time, kind="listen"):
+            return (1, item, time, kind, 0, 90, 180) if kind == "listen" else (1, item, time, kind, 0, None, None)
+
+        t = CUTOFF
+        artists = np.array([-1, 1, 1, 2, 2, 2, 3, 3])
+        albums = np.array([-1, 1, 1, 2, 2, -1, -1, -1])
+        audio = np.array([-1, 0, -1, 1, -1, -1, -1, -1])
+        rows = [
+            event(5, t - 5),
+            event(1, t), event(1, t, "like"), event(1, t, "dislike"), event(1, t + 5, "dislike"),
+            event(2, t + DAY + HORIZON),
+            event(3, t), event(4, t + DAY),
+            event(6, t), event(7, t),
+        ]
+        audit = Counter()
+        scores, sound = summarize_catalog(rows, artists, albums, np.array([0, 2, 2]), audio, audit)
+        self.assertEqual(scores[0, 2].tolist(), [[0, 0], [1, 1]])
+        self.assertEqual(audit["excluded_album_other_track_before_landmark"], 1)
+        self.assertEqual(scores[1, 1].tolist(), [[3, 0], [3, 1]])
+        self.assertEqual(sound[0, 0].tolist(), [1, 1])
