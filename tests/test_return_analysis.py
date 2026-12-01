@@ -21,6 +21,7 @@ else:
         import listen_artist_rerank as rerank
         from listen_artist_slot import rank_one_slot
         from listen_catalog import DAY, summarize_user as summarize_catalog
+        import listen_context_timing as context_timing
         from listen_dislike_diagnostics import analyze_user as analyze_dislikes
         from listen_feedback import after, analyze_user
         from listen_return import CUTOFF, HORIZON, LAST_BIN, standardized_pp, summarize_user
@@ -250,3 +251,22 @@ class ReturnAnalysisTests(unittest.TestCase):
         depth_totals = np.zeros((2, 2, 2), dtype=int)
         self.assertEqual(album_signal.compare_signal_depth(groups, artists, depth_totals), {1: 50.0})
         self.assertEqual(depth_totals[1].tolist(), [[2, 0], [2, 1]])
+
+    def test_audio_shift_uses_strictly_prior_organic_choices(self):
+        t = CUTOFF
+        rows = [
+            (1, 0, t, "listen", 1, 80, 180),
+            (1, 1, t + 5, "listen", 1, 80, 180),
+            (1, 2, t + 10, "listen", 1, 80, 180),
+            (1, 3, t + 15, "listen", 1, 80, 180),
+            (1, 4, t + 15, "listen", 0, 40, 180),
+            (1, 4, t + 20, "listen", 0, 40, 180),
+            (1, 5, t + 25, "listen", 0, 70, 180),
+        ]
+        vectors = np.array([[1, 0], [1, 0], [0, 1], [0, 1], [1, 0], [0, 1]], dtype=float)
+        audit = Counter()
+        shifts, ages = context_timing.audio_user(rows, np.arange(len(vectors)), vectors, audit)
+        self.assertEqual(audit["observed_context_shifts"], 1)
+        self.assertEqual(shifts[0, 1].tolist(), [[1, 0], [1, 1], [0, 0]])
+        self.assertEqual(ages[0, 2].tolist(), [2, 1])
+        self.assertEqual(context_timing.matched_effect(shifts), -100.0)

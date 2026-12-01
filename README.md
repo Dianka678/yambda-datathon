@@ -59,7 +59,7 @@ python scripts/d0_parquet_audit.py \
 | Метрики и договорённости о данных | [Метрики](docs/metrics.md), [контракты](docs/contracts.md) |
 | БД и получение данных | [БД](docs/database.md), [разбор архива](docs/database-kit-review.md) |
 | Дашборд и ML поверх БД | [Архитектура PostgreSQL](docs/architecture.md), [безопасность](docs/security.md) |
-| Качество и гипотезы | [Единая сводка](reports/research-summary.md), [реестр гипотез](reports/hypotheses-register.md), [профиль и очистка](reports/dataset-profile.md), [EDA](reports/eda.md), [длина и реакции](reports/length-feedback.md), [альбомы, артисты и звучание](reports/catalog-analysis.md), [диагностика дизлайков](reports/dislike-diagnostics.md), [недельная динамика](reports/weekly-adaptation.md), [эксперимент одного слота](reports/artist-slot.md), [продолжение по артисту и альбому](reports/album-signal.md), [SQL-витрины](sql/README.md) |
+| Качество и гипотезы | [Единая сводка](reports/research-summary.md), [реестр гипотез](reports/hypotheses-register.md), [профиль и очистка](reports/dataset-profile.md), [EDA](reports/eda.md), [длина и реакции](reports/length-feedback.md), [альбомы, артисты и звучание](reports/catalog-analysis.md), [диагностика дизлайков](reports/dislike-diagnostics.md), [недельная динамика](reports/weekly-adaptation.md), [эксперимент одного слота](reports/artist-slot.md), [продолжение по артисту и альбому](reports/album-signal.md), [задержка и смена звучания](reports/context-timing.md), [SQL-витрины](sql/README.md) |
 | ML | [Постановка](docs/ml.md), [каталог реализации](ml/README.md) |
 | Дашборд | [Задание и будущий запуск](dashboard/README.md) |
 | Презентация | [Сценарий](presentation/README.md) |

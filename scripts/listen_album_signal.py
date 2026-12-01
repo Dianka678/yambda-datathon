@@ -50,7 +50,7 @@ def followup(plays, ts, item):
     return delay, listen_plus
 
 
-def observe(rows, artists, albums, audit):
+def observe(rows, artists, albums, audit, measure_completion=True):
     def listens():
         for row in rows:
             audit["input_rows"] += 1
@@ -88,7 +88,7 @@ def observe(rows, artists, albums, audit):
                     rec_artist[artist].append((ts, item, plus))
                     if album >= 0:
                         rec_album[artist, album].append((ts, item, plus))
-            if not first or ts < WARMUP:
+            if not measure_completion or not first or ts < WARMUP:
                 continue
             audit["valid_first_recommendations_after_warmup"] += 1
             if artist < 0 or album < 0:
