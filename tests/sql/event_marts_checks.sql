@@ -113,4 +113,41 @@ BEGIN
 END
 $checks$;
 
+INSERT INTO core.event VALUES
+    ('20000000-0000-0000-0000-000000000001', 201, 1, 20, 3000000, 'listen', 0, 50, 120),
+    ('20000000-0000-0000-0000-000000000001', 202, 1, 20, 3000005, 'listen', 1, NULL, NULL),
+    ('20000000-0000-0000-0000-000000000001', 203, 1, 20, 3000010, 'listen', 0, 70, 120),
+    ('20000000-0000-0000-0000-000000000001', 204, 1, 20, 3000010, 'listen', 1, 80, 120),
+    ('20000000-0000-0000-0000-000000000001', 205, 1, 20, 3000015, 'listen', NULL, 100, 120),
+    ('20000000-0000-0000-0000-000000000001', 206, 1, 20, 3000020, 'listen', 1, 100, 120),
+    ('20000000-0000-0000-0000-000000000001', 207, 1, 20, 3000020, 'listen', NULL, 110, 120),
+    ('20000000-0000-0000-0000-000000000001', 208, 1, 21, NULL, 'listen', 1, 100, 120),
+    ('20000000-0000-0000-0000-000000000001', 209, 1, 22, 3000000, 'listen', 1, 51, NULL);
+
+DO $checks$
+DECLARE
+    a CONSTANT uuid := '10000000-0000-0000-0000-000000000001';
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM analytics.pair_listen_counts WHERE analysis_run_id = a AND item_id = 20
+                   AND n_listens = 5 AND n_organic = 1 AND n_recommendation = 1 AND n_unresolved_source = 3)
+       OR NOT EXISTS (SELECT 1 FROM analytics.pair_listen_counts WHERE analysis_run_id = a AND item_id = 21
+                      AND n_listens = 0 AND has_undated_listen)
+       OR NOT EXISTS (SELECT 1 FROM analytics.pair_listen_counts WHERE analysis_run_id = a AND item_id = 2
+                      AND n_listens = 2 AND n_recommendation = 2)
+       OR EXISTS (SELECT 1 FROM analytics.pair_listen_counts
+                  WHERE n_listens <> n_organic + n_recommendation + n_unresolved_source) THEN
+        RAISE EXCEPTION 'Pair count deduplication, source ambiguity, missing depth or undated history';
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM analytics.first_listen_depth_by_length WHERE analysis_run_id = a
+                   AND period_key = 'late' AND length_segment = '120_to_lt240' AND source = 'recommendation'
+                   AND n_events = 3 AND n_listen_plus = 2 AND median_played_seconds_est = 180)
+       OR NOT EXISTS (SELECT 1 FROM analytics.first_listen_depth_by_length WHERE analysis_run_id = a
+                      AND period_key = 'late' AND length_segment = 'unknown' AND source = 'organic'
+                      AND n_events = 1 AND n_listen_plus = 1 AND n_with_seconds = 0
+                      AND median_played_seconds_est IS NULL) THEN
+        RAISE EXCEPTION 'Depth segmentation, denominator or unknown seconds';
+    END IF;
+END
+$checks$;
+
 ROLLBACK;

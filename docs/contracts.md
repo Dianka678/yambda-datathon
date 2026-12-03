@@ -12,6 +12,8 @@
 
 `is_eligible` следует строгой политике H1/H2. `is_eligible_after_dedup` для H3 допускает первый бин, в котором после сворачивания точных копий осталась одна запись. `n_raw_first_bin`, `n_distinct_first_bin` и `exclusion_after_dedup` объясняют разницу политик. `next_listen_bin` и `analytics.track_return_7d.returned_7d` служат анализу последующего поведения и доступны для формирования целевых меток после полного горизонта.
 
+`analytics.pair_listen_counts` имеет тот же ключ `(analysis_run_id, uid, item_id)` и считает датированные бины за всю наблюдаемую историю версии. `n_listens = n_organic + n_recommendation + n_unresolved_source`. `has_undated_listen` показывает, что у пары есть прослушивание с неизвестным временем. Для публикации по длительности `analytics.first_listen_depth_by_length` даёт только агрегаты с ключом `(analysis_run_id, period_key, length_segment, source)`. Условия H1 и действующие релизы BI не меняются. [Семантика новых витрин](../sql/README.md#счётчики-пары-и-сравнение-глубины)
+
 ## Исследование → BI
 
 | Объект | Ключ | Поля и смысл |
