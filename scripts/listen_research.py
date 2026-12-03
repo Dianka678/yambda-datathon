@@ -23,8 +23,11 @@ COLORS = ("#355bc0", "#bd5f30")
 LABELS = ("Рекомендации", "Самостоятельный выбор")
 
 
-def selected_rows(path, early_only, buckets=(0,)):
+def selected_rows(path, early_only, buckets=(0,), *, with_source_row=False):
+    offset = 0
     for batch in pq.ParquetFile(path).iter_batches(columns=COLUMNS, batch_size=65_536):
+        start = offset
+        offset += batch.num_rows
         uid = batch.column("uid")
         chosen = [u for u in pc.unique(uid).to_pylist() if valid_id(u) and uid_bucket(u) in buckets]
         if not chosen:
@@ -33,7 +36,12 @@ def selected_rows(path, early_only, buckets=(0,)):
         if early_only:
             mask = pc.and_(mask, pc.fill_null(early_mask(batch.column("timestamp"), CUTOFF, pa, pc), False))
         values = batch.filter(mask).to_pydict()
-        yield from zip(*(values[column] for column in COLUMNS), strict=True)
+        rows = zip(*(values[column] for column in COLUMNS), strict=True)
+        if with_source_row:
+            indices = pc.indices_nonzero(mask).to_pylist()
+            yield from ((start + index, *row) for index, row in zip(indices, rows, strict=True))
+        else:
+            yield from rows
 
 
 def describe(values):
